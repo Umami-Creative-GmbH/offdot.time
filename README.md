@@ -86,6 +86,7 @@ Für tiefergehende Informationen zu einzelnen Bereichen der Plattform siehe:
 - **[User Guide](USER_GUIDE.md)**: Nutzung von offdot.time aus Sicht von Mitarbeitenden oder Führungskräften.
 - **[Admin Guide](ADMIN_GUIDE.md)**: Konfiguration, Compliance-Einstellungen und Organisationssetup.
 - **[Development Guide](DEVELOPMENT.md)**: Technische Architektur, Setup-Hinweise und Richtlinien für Beiträge.
+- **[Barrierefreiheit](ACCESSIBILITY.md)**: Aktueller Stand, bekannte Einschränkungen und Meldung von Barrieren (auf Englisch).
 - **[Fair Usage Policy](FairUsagePolicy.md)**: Lizenzbedingungen für Deployments mit mehr als 25 Nutzern.
 - **[License](LICENSE)**: Details zur Open-Source-Lizenz.
 
