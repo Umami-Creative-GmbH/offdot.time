@@ -414,6 +414,23 @@ describe("VacationPolicyPage load effect", () => {
 		expect(screen.getByLabelText("Max Carryover Days")).toBeTruthy();
 	});
 
+	it("says the carryover settings wait for the leave-expiry designation (#2483)", async () => {
+		mocks.checkIsAdmin.mockResolvedValue({ success: true, data: true });
+		render(<VacationPolicyPage />);
+
+		const carryoverSwitch = await screen.findByRole("switch", { name: "Allow Carryover" });
+		const hint = within(screen.getByRole("group", { name: "Unused days at year end" })).getByRole(
+			"note",
+		);
+		expect(carryoverSwitch.getAttribute("aria-describedby")).toContain(hint.id);
+		expect(hint.textContent).toContain(
+			"These settings have no effect until you designate the leave-expiry rules for this policy.",
+		);
+		expect(hint.textContent).toContain(
+			'Until then, all unused days carry over, even when "Allow Carryover" is off.',
+		);
+	});
+
 	it("shows a readable message when the day count is out of range", async () => {
 		mocks.checkIsAdmin.mockResolvedValue({ success: true, data: true });
 		render(<VacationPolicyPage />);

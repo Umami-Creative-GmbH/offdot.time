@@ -5,6 +5,7 @@ import { useTranslate } from "@tolgee/react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import type { VacationPolicyExpiryClassificationValue } from "./vacation-policy-expiry-classification";
 import { VacationPolicyForm } from "./vacation-policy-form";
 
 interface VacationPolicyButtonProps {
@@ -23,6 +24,7 @@ interface VacationPolicyButtonProps {
 		carryoverExpiryMonths: number | null;
 		prorateInStartAndExitYear: boolean;
 		statutoryMinimumDays: string;
+		expiryClassification: VacationPolicyExpiryClassificationValue | null;
 	};
 	variant?: "default" | "outline";
 	size?: "default" | "sm" | "lg";

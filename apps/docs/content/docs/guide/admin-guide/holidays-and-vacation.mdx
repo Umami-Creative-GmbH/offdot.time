@@ -92,7 +92,8 @@ Each vacation policy has:
 - **Accrual Type**: How vacation is accrued (annual, monthly, biweekly)
 - **Prorate in start and exit year**: Whether the allowance is prorated in a year an employee joins or leaves
 - **Statutory Minimum Days**: The floor a prorated allowance doesn't drop below
-- **Carryover Settings**: Whether unused days can carry over
+- **Carryover Settings**: Whether unused days can carry over. They take effect only if the policy's leave-expiry designation says so, see [When Carryover Settings Take Effect](#when-carryover-settings-take-effect)
+- **Leave expiry**: Which rules decide whether unused days may expire. Every new policy starts as **Unclassified**
 
 ### Policy Inheritance
 
@@ -122,6 +123,33 @@ This means an employee with a personal override will use that policy, regardless
    - **Max Carryover Days**: Limit on carried-over days (leave empty for unlimited)
    - **Carryover Expiry**: Months after which carried-over days expire
 4. Click **"Create"**
+
+A new policy is **Unclassified**, so its three carryover settings have no effect yet: all unused days carry over, even when **Allow Carryover** is off. Designate the leave-expiry rules before the year ends, see [When Carryover Settings Take Effect](#when-carryover-settings-take-effect).
+
+### When Carryover Settings Take Effect
+
+**Allow Carryover**, **Max Carryover Days** and **Carryover Expiry** don't always apply. Whether they do depends on the leave-expiry rules designated for the policy. The policies table shows them in the **Leave expiry** column:
+
+| Leave expiry | What happens to unused days at year end | Carryover settings |
+|--------------|-----------------------------------------|--------------------|
+| **Unclassified** (every new policy) | All unused days carry over, even when **Allow Carryover** is off | Not applied |
+| **German rules** | All unused days carry over, even when **Allow Carryover** is off | Not applied |
+| **German rules, extra days separate** | Unused statutory days carry over in full. For extra days, the carryover settings decide | Applied to extra days only |
+| **Policy terms** | The carryover settings decide | Applied |
+
+Under **German rules**, carried-over days don't expire at the **Carryover Expiry** deadline. They can expire only in other ways, for example after the employee was asked in time to take them and warned that they would lapse.
+
+Extra days are the vacation days above the policy's **Statutory Minimum Days**. The policy form says next to **Allow Carryover** when the settings don't apply or apply to extra days only, and the **Carryover** column shows what carries over.
+
+**To designate the leave-expiry rules:**
+1. Go to **Settings** → **Absences** → **"Vacation"** tab
+2. Open the policy's menu in the policies table and choose **"Designate leave-expiry rules"**. You can also start from the hint in the policy form
+3. Choose **German leave rules (entitlement and expiry)** or **The policy's own carryover terms**. Under German leave rules, you can also record that extra days follow separate terms
+4. Click **"Designate rules"**
+
+**The designation is final.** You can't change it later, and it covers every year of leave earned under the policy. Check which rules apply to your employees before you choose. offdot.time applies the rules you designate but doesn't check whether they are the right ones for your contracts.
+
+**Designating later doesn't undo a carryover.** Once the year-end carryover has run, the carried-over days stay as they are: offdot.time doesn't apply **Allow Carryover** or **Max Carryover Days** to them afterwards. A **Carryover Expiry** that was set when the days carried over can still apply. If you designate **Policy terms**, days that are still unused expire at that deadline.
 
 ### Setting the Company Default
 
