@@ -462,6 +462,8 @@ describe("ScheduleXCalendarWrapper header", () => {
 	});
 
 	it("renders separate desktop and mobile headers with compact mobile week text", () => {
+		// A week within one year: the compact range names the year only when the week crosses into another.
+		vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-05-18T12:00:00Z") });
 		render(
 			<ScheduleXCalendarWrapper
 				events={[]}
@@ -470,6 +472,7 @@ describe("ScheduleXCalendarWrapper header", () => {
 				viewMode="week"
 			/>,
 		);
+		vi.useRealTimers();
 
 		const desktopHeader = screen.getByTestId("calendar-desktop-header");
 		const mobileHeader = screen.getByTestId("calendar-mobile-header");

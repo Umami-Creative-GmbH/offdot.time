@@ -84,7 +84,7 @@ describe("VacationTrendsPage range hydration", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		Settings.defaultZone = "utc";
-		Settings.now = () => Date.parse("2026-05-12T10:30:00.000Z");
+		vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-05-12T10:30:00.000Z") });
 		useOrganizationSettings.getState().reset();
 		getAbsencePatternsDataMock.mockResolvedValue({
 			success: true,
@@ -125,7 +125,7 @@ describe("VacationTrendsPage range hydration", () => {
 	});
 
 	afterEach(() => {
-		Settings.now = () => Date.now();
+		vi.useRealTimers();
 		Settings.defaultZone = "system";
 	});
 
