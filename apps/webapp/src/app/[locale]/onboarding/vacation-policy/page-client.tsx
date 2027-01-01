@@ -298,6 +298,16 @@ function VacationPolicyForm({
 						<legend className="mb-4 w-full border-t pt-6 text-base font-semibold">
 							{t("onboarding.vacationPolicy.carryoverSection", "Unused days at year end")}
 						</legend>
+						<p
+							id="vacation-policy-carryover-effect"
+							role="note"
+							className="rounded-lg border bg-muted/40 px-4 py-3 text-sm text-muted-foreground"
+						>
+							{t(
+								"onboarding.vacationPolicy.carryoverEffect",
+								'These settings have no effect until you designate the leave-expiry rules for this policy. Until then, all unused days carry over, even when "Allow Carryover" is off. After setup, you can designate the rules in the settings under "Absences".',
+							)}
+						</p>
 						<form.Field name="allowCarryover">
 							{(field) => (
 								<TFormItem className="flex flex-row items-center justify-between gap-4">
@@ -317,7 +327,7 @@ function VacationPolicyForm({
 									</div>
 									<Switch
 										id="vacation-policy-allow-carryover"
-										aria-describedby="vacation-policy-allow-carryover-description"
+										aria-describedby="vacation-policy-allow-carryover-description vacation-policy-carryover-effect"
 										checked={field.state.value}
 										onCheckedChange={field.handleChange}
 										disabled={loading}

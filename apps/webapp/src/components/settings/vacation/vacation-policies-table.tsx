@@ -39,6 +39,7 @@ import { parsePlainDate } from "@/lib/datetime/temporal-core";
 import { formatPlainDate } from "@/lib/datetime/temporal-format";
 import { queryKeys } from "@/lib/query";
 import { useVacationPolicyHistoryContext } from "./use-vacation-policy-history-context";
+import { CarryoverSummary } from "./vacation-policy-carryover-effect";
 import {
 	VacationPolicyExpiryBadge,
 	VacationPolicyExpiryClassificationPanel,
@@ -63,7 +64,7 @@ interface VacationPolicy {
 	prorateInStartAndExitYear: boolean;
 	statutoryMinimumDays: string;
 	/** Whether German leave-expiry rules apply to leave earned under it; null while unclassified. */
-	expiryClassification?: VacationPolicyExpiryClassificationValue | null;
+	expiryClassification: VacationPolicyExpiryClassificationValue | null;
 	creator?: {
 		name: string;
 	} | null;
@@ -262,20 +263,13 @@ export function VacationPoliciesTable({
 		{
 			accessorKey: "allowCarryover",
 			header: t("vacation.policies.header.carryover", "Carryover"),
-			cell: ({ row }) =>
-				row.original.allowCarryover ? (
-					<Badge variant="outline">
-						{row.original.maxCarryoverDays
-							? t("vacation.policies.max-days", "Max {days} days", {
-									days: row.original.maxCarryoverDays,
-								})
-							: t("vacation.policies.unlimited", "Unlimited")}
-					</Badge>
-				) : (
-					<span className="text-muted-foreground text-sm">
-						{t("vacation.policies.none", "None")}
-					</span>
-				),
+			cell: ({ row }) => (
+				<CarryoverSummary
+					classification={row.original.expiryClassification}
+					allowCarryover={row.original.allowCarryover}
+					maxCarryoverDays={row.original.maxCarryoverDays}
+				/>
+			),
 		},
 		{
 			id: "expiryRules",
@@ -443,7 +437,14 @@ export function VacationPoliciesTable({
 					open={!!editingPolicy}
 					onOpenChange={handleFormClose}
 					organizationId={organizationId}
-					existingPolicy={editingPolicy}
+					existingPolicy={{
+						...editingPolicy,
+						// The policy can be designated while its form is open.
+						expiryClassification:
+							policies?.find((policy) => policy.id === editingPolicy.id)?.expiryClassification ??
+							editingPolicy.expiryClassification,
+					}}
+					onDesignateExpiryRules={() => setClassifyingPolicy(editingPolicy)}
 				/>
 			)}
 

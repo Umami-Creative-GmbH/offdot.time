@@ -9,6 +9,7 @@ import {
 	updateVacationPolicy,
 } from "@/app/[locale]/(app)/settings/vacation/actions";
 import { AppLocaleProvider } from "@/components/providers/app-locale-provider";
+import type { VacationPolicyExpiryClassificationValue } from "./vacation-policy-expiry-classification";
 import { VacationPolicyForm } from "./vacation-policy-form";
 
 const refresh = vi.fn();
@@ -213,11 +214,105 @@ describe("VacationPolicyForm", () => {
 			).toBeTruthy();
 		});
 	});
+
+	describe("whether the carryover settings take effect (#2483)", () => {
+		function renderPolicy(
+			expiryClassification: VacationPolicyExpiryClassificationValue | null,
+			onDesignateExpiryRules?: () => void,
+		) {
+			render(
+				<VacationPolicyForm
+					open
+					onOpenChange={vi.fn()}
+					organizationId="org_1"
+					existingPolicy={buildPolicy(
+						{ startDate: "2027-01-01", validUntil: null },
+						{ expiryClassification },
+					)}
+					onDesignateExpiryRules={onDesignateExpiryRules}
+				/>,
+			);
+		}
+		const carryoverHint = () => {
+			const id = screen
+				.getByRole("switch", { name: "Allow Carryover" })
+				.getAttribute("aria-describedby")
+				?.split(" ")
+				.find((part) => part === "carryoverEffect");
+			return id ? (document.getElementById(id)?.textContent ?? null) : null;
+		};
+
+		it("says an unclassified policy carries all days and leads to the designation", async () => {
+			const user = userEvent.setup();
+			const onDesignate = vi.fn();
+			renderPolicy(null, onDesignate);
+
+			expect(carryoverHint()).toContain("These carryover settings have no effect yet");
+			expect(carryoverHint()).toContain(
+				'All unused days carry over to the next year, even when "Allow Carryover" is off. "Max Carryover Days" and "Carryover Expiry" are not applied.',
+			);
+			expect(carryoverHint()).toContain("You cannot change it later.");
+
+			await user.click(screen.getByRole("button", { name: "Designate leave-expiry rules" }));
+
+			expect(onDesignate).toHaveBeenCalledOnce();
+			expect(updateVacationPolicy).not.toHaveBeenCalled();
+		});
+
+		it("treats a new policy as unclassified and says where to designate it after saving", () => {
+			render(<VacationPolicyForm open onOpenChange={vi.fn()} organizationId="org_1" />);
+
+			expect(carryoverHint()).toContain("These carryover settings have no effect yet");
+			expect(carryoverHint()).toContain(
+				'Once the policy is saved, open its menu in the policies table and choose "Designate leave-expiry rules".',
+			);
+			expect(screen.queryByRole("button", { name: "Designate leave-expiry rules" })).toBeNull();
+		});
+
+		it("says German rules carry all days whatever the settings say", () => {
+			renderPolicy({ expiryRules: "german", extraDaysSeparateTerms: false }, vi.fn());
+
+			expect(carryoverHint()).toContain("These carryover settings have no effect on this policy");
+			expect(carryoverHint()).toContain(
+				'All unused days carry over to the next year, even when "Allow Carryover" is off. "Max Carryover Days" and "Carryover Expiry" are not applied.',
+			);
+			expect(screen.queryByRole("button", { name: "Designate leave-expiry rules" })).toBeNull();
+		});
+
+		it("says separately termed extra days are the only ones the settings apply to", () => {
+			renderPolicy({ expiryRules: "german", extraDaysSeparateTerms: true }, vi.fn());
+
+			expect(carryoverHint()).toContain("These carryover settings apply to extra days only");
+			expect(carryoverHint()).toContain(
+				'Unused statutory days carry over in full, even when "Allow Carryover" is off.',
+			);
+			expect(screen.queryByRole("button", { name: "Designate leave-expiry rules" })).toBeNull();
+		});
+
+		it("shows no hint under the policy's own terms", () => {
+			renderPolicy({ expiryRules: "policy_terms", extraDaysSeparateTerms: false }, vi.fn());
+
+			expect(carryoverHint()).toBeNull();
+			expect(screen.queryByText(/These carryover settings/)).toBeNull();
+			expect(screen.queryByRole("button", { name: "Designate leave-expiry rules" })).toBeNull();
+		});
+
+		it("keeps the hint when the switch is turned on", async () => {
+			const user = userEvent.setup();
+			renderPolicy(null, vi.fn());
+
+			await user.click(screen.getByRole("switch", { name: "Allow Carryover" }));
+
+			expect(screen.getByLabelText("Max Carryover Days (optional)")).toBeTruthy();
+			expect(carryoverHint()).toContain("These carryover settings have no effect yet");
+		});
+	});
 });
 
 function buildPolicy(
 	dates: { startDate: string; validUntil: string | null },
 	overrides: Partial<{
+		expiryClassification: VacationPolicyExpiryClassificationValue | null;
 		defaultAnnualDays: string;
 		accrualType: string;
 		prorateInStartAndExitYear: boolean;
@@ -237,6 +332,7 @@ function buildPolicy(
 		carryoverExpiryMonths: null,
 		prorateInStartAndExitYear: true,
 		statutoryMinimumDays: "20",
+		expiryClassification: null,
 		...overrides,
 	};
 }
