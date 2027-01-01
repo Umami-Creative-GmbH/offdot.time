@@ -44,6 +44,8 @@ import { formatPlainDate } from "@/lib/datetime/temporal-format";
 import { actionErrorMessage } from "@/lib/organization-action/action-error-message";
 import { useRouter } from "@/navigation";
 import { runWithBusyState } from "../run-with-busy-state";
+import { CarryoverEffectHint } from "./vacation-policy-carryover-effect";
+import type { VacationPolicyExpiryClassificationValue } from "./vacation-policy-expiry-classification";
 
 interface VacationPolicyFormProps {
 	open: boolean;
@@ -63,7 +65,11 @@ interface VacationPolicyFormProps {
 		carryoverExpiryMonths: number | null;
 		prorateInStartAndExitYear: boolean;
 		statutoryMinimumDays: string;
+		/** Whether German leave-expiry rules apply to leave earned under it; null while unclassified. */
+		expiryClassification: VacationPolicyExpiryClassificationValue | null;
 	};
+	/** Opens the leave-expiry designation of the existing policy, on top of this form. */
+	onDesignateExpiryRules?: () => void;
 }
 
 // Get default start date (Jan 1 of next year) as YYYY-MM-DD
@@ -98,6 +104,7 @@ export function VacationPolicyForm({
 	onOpenChange,
 	organizationId,
 	existingPolicy,
+	onDesignateExpiryRules,
 }: VacationPolicyFormProps) {
 	const { t } = useTranslate();
 	const locale = useAppLocale();
@@ -555,22 +562,33 @@ export function VacationPolicyForm({
 
 						<form.Field name="allowCarryover">
 							{(field) => (
-								<div className="flex flex-row items-center justify-between rounded-lg border p-4">
+								<div className="flex flex-row items-center justify-between gap-4 rounded-lg border p-4">
 									<div className="space-y-0.5">
-										<Label className="text-base">
+										<Label htmlFor="allowCarryover" className="text-base">
 											{t("settings.vacation.policyForm.allowCarryover", "Allow Carryover")}
 										</Label>
-										<p className="text-sm text-muted-foreground">
+										<p id="allowCarryoverDescription" className="text-sm text-muted-foreground">
 											{t(
 												"settings.vacation.policyForm.allowCarryoverDescription",
 												"Allow employees to carry unused days to next year",
 											)}
 										</p>
 									</div>
-									<Switch checked={field.state.value} onCheckedChange={field.handleChange} />
+									<Switch
+										id="allowCarryover"
+										aria-describedby="allowCarryoverDescription carryoverEffect"
+										checked={field.state.value}
+										onCheckedChange={field.handleChange}
+									/>
 								</div>
 							)}
 						</form.Field>
+
+						<CarryoverEffectHint
+							id="carryoverEffect"
+							classification={existingPolicy?.expiryClassification ?? null}
+							onDesignate={existingPolicy ? onDesignateExpiryRules : undefined}
+						/>
 
 						{allowCarryover && (
 							<>
